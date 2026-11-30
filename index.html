@@ -28,12 +28,11 @@
         <ul class="nav-links">
           <li><a href="#soluciones">Sectores</a></li>
           <li><a href="#testimonios">Opiniones</a></li>
-          <li><a href="#calculadora">Calculadora</a></li>
           <li><a href="materiales.html">Materiales</a></li>
         </ul>
       </nav>
       <div>
-        <a href="https://wa.me/34XXXXXXXXX" class="btn" style="padding: 10px 20px; font-size: 0.9rem;">Pedir Boceto 3D Gratis</a>
+        <a href="https://wa.me/34611801528" class="btn" style="padding: 10px 20px; font-size: 0.9rem;">Pedir Boceto 3D Gratis</a>
       </div>
     </div>
   </header>
@@ -46,8 +45,7 @@
         <h1>El botón físico de compra y reservas que tu cliente se <em>lleva a casa.</em></h1>
         <p>Llaveros e imanes de nevera corporativos con chip NFC invisible. Tus clientes acercan el móvil y se abre tu WhatsApp, tu web o tu ficha de reseñas. Sin instalar aplicaciones.</p>
         <div class="hero-actions">
-          <a href="#calculadora" class="btn">Calcular Presupuesto</a>
-          <a href="https://wa.me/34XXXXXXXXX" class="btn-outline">Enviar mi logo por WhatsApp</a>
+          <a href="https://wa.me/34611801528" class="btn">Enviar mi logo por WhatsApp</a>
         </div>
         <div class="hero-trust">
           <span>✓ Boceto 3D digital gratis</span>
@@ -177,76 +175,6 @@
     </div>
   </section>
 
-  <!-- Sección Calculadora B2B -->
-  <section id="calculadora" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2>Calculadora de Tarifas B2B</h2>
-        <p>Configura tu pedido corporativo y comprueba el ahorro por volumen en tiempo real.</p>
-      </div>
-
-      <div class="calc-wrapper">
-        <div>
-          <div class="control-group">
-            <label>1. Selecciona el formato:</label>
-            <div class="toggle-grid-2">
-              <div class="toggle-option active" data-format="Llavero NFC">Llavero NFC</div>
-              <div class="toggle-option" data-format="Imán de Nevera NFC">Imán de Nevera NFC</div>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label>2. Selecciona la cantidad:</label>
-            <div class="tier-grid">
-              <div class="tier-card" data-qty="50" data-price="2.50">
-                <span class="tier-qty">50 uds</span>
-                <span class="tier-unit">2,50 € /ud</span>
-                <span class="tier-save">Estándar</span>
-              </div>
-              <div class="tier-card active" data-qty="100" data-price="1.95">
-                <span class="tier-qty">100 uds</span>
-                <span class="tier-unit">1,95 € /ud</span>
-                <span class="tier-save">Más Popular</span>
-              </div>
-              <div class="tier-card" data-qty="250" data-price="1.45">
-                <span class="tier-qty">250 uds</span>
-                <span class="tier-unit">1,45 € /ud</span>
-                <span class="tier-save">Ahorro Máximo</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label>3. Programación del Chip:</label>
-            <p style="color: var(--text-muted); font-size: 0.95rem;">Incluida de forma gratuita. Grabamos tu enlace web, WhatsApp o perfil de Google Maps antes de enviar.</p>
-          </div>
-        </div>
-
-        <div class="calc-summary">
-          <div>
-            <h3>Resumen del Presupuesto</h3>
-            <div class="price-big" id="total-price">195,00 €</div>
-            <ul class="summary-details">
-              <li>Formato: <strong id="sum-format">Llavero NFC</strong></li>
-              <li>Cantidad: <strong id="sum-qty">100 unidades</strong></li>
-              <li>Precio por unidad: <strong id="sum-unit">1,95 €</strong></li>
-              <li>Envío peninsular: <strong>GRATIS</strong></li>
-            </ul>
-          </div>
-          <div>
-            <a id="whatsapp-btn" href="https://wa.me/34XXXXXXXXX?text=Hola,%20quiero%20encargar%20100%20unidades%20de%20Llavero%20NFC%20por%20195,00%20€" class="btn" style="width:100%; text-align:center; display:block;">Pedir por WhatsApp</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- NOTA ACLARATORIA DE TAMAÑO ESTÁNDAR Y WHATSAPP -->
-      <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 24px;">
-        * Precios calculados para formato estándar optimizado (aprox. 45x45 mm). Para logotipos con detalles muy pequeños que requieran mayor tamaño o diseños a medida, consúltanos por WhatsApp y te responderemos a la mayor brevedad.
-      </p>
-
-    </div>
-  </section>
-
   <!-- Footer -->
   <footer class="footer">
     <div class="container footer-grid">
@@ -274,9 +202,8 @@
     </div>
   </footer>
 
-  <!-- Script robusto para pestañas y calculadora interactiva -->
+  <!-- Script robusto para pestañas -->
   <script>
-    // Pestañas de sectores
     const tabBtns = document.querySelectorAll('.tab-btn');
     const tabPanels = document.querySelectorAll('.tab-panel');
 
@@ -288,56 +215,6 @@
         btn.classList.add('active');
         const target = document.getElementById(btn.getAttribute('data-tab'));
         if(target) target.classList.add('active');
-      });
-    });
-
-    // Estado de la calculadora
-    let state = {
-      format: "Llavero NFC",
-      qty: 100,
-      price: 1.95
-    };
-
-    const formatOptions = document.querySelectorAll('.toggle-option');
-    const tierCards = document.querySelectorAll('.tier-card');
-    const totalPriceEl = document.getElementById('total-price');
-    const sumFormatEl = document.getElementById('sum-format');
-    const sumQtyEl = document.getElementById('sum-qty');
-    const sumUnitEl = document.getElementById('sum-unit');
-    const whatsappBtn = document.getElementById('whatsapp-btn');
-
-    function updateCalculator() {
-      const total = (state.qty * state.price).toFixed(2);
-      
-      totalPriceEl.textContent = total.replace('.', ',') + ' €';
-      sumFormatEl.textContent = state.format;
-      sumQtyEl.textContent = state.qty + ' unidades';
-      sumUnitEl.textContent = state.price.toFixed(2).replace('.', ',') + ' €';
-
-      // Actualizar enlace de WhatsApp con los datos configurados
-      const message = encodeURIComponent(`Hola, quiero encargar ${state.qty} unidades de ${state.format} por un total de ${total.replace('.', ',')} € (calculado en la web).`);
-      whatsappBtn.href = `https://wa.me/34XXXXXXXXX?text=${message}`;
-    }
-
-    // Evento para cambiar formato (Llavero / Imán)
-    formatOptions.forEach(opt => {
-      opt.addEventListener('click', () => {
-        formatOptions.forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-        state.format = opt.getAttribute('data-format');
-        updateCalculator();
-      });
-    });
-
-    // Evento para cambiar cantidad
-    tierCards.forEach(card => {
-      card.addEventListener('click', () => {
-        tierCards.forEach(c => c.classList.remove('active'));
-        card.classList.add('active');
-        
-        state.qty = parseInt(card.getAttribute('data-qty'));
-        state.price = parseFloat(card.getAttribute('data-price'));
-        updateCalculator();
       });
     });
   </script>
