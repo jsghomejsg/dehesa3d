@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEHESA3DSOS — Ficha SOS</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">SOS</span>
+        <span class="brand-name">DEHESA3DSOS</span>
+      </div>
+      <span id="chip-id-badge" class="chip-badge">ID: ---</span>
+    </header>
+
+    <div id="status-banner" class="banner hidden" role="alert"></div>
+
+    <!-- PANTALLA DE CARGA -->
+    <section id="view-loading" class="card center-text">
+      <p class="muted">Cargando ficha SOS...</p>
+    </section>
+
+    <!-- PANTALLA DE ERROR / ID NO VÁLIDO -->
+    <section id="view-error" class="card hidden">
+      <h1>Enlace no válido</h1>
+      <p id="error-message" class="muted">
+        El código de esta ficha no tiene un formato correcto.
+      </p>
+      <p class="small-note">
+        Si necesitas asistencia urgente, llama al <strong>112</strong>.
+      </p>
+    </section>
+
+    <!-- PANTALLA DE EMERGENCIA (FICHA ACTIVA) -->
+    <section id="view-emergency" class="card emergency-card hidden">
+      <div class="emergency-header">
+        <span class="pill-alert">FICHA DE EMERGENCIA</span>
+        <h1 id="em-alias">---</h1>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span class="label">Grupo sanguíneo</span>
+          <strong id="em-blood" class="value">No especificado</strong>
+        </div>
+        <div class="info-box">
+          <span class="label">Alergias</span>
+          <strong id="em-allergies" class="value">No especificadas</strong>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <span class="label">Condiciones médicas / Medicación</span>
+        <p id="em-conditions" class="value-text">No especificadas</p>
+      </div>
+
+      <div class="info-block">
+        <span class="label">Nota adicional</span>
+        <p id="em-notes" class="value-text">Sin notas adicionales</p>
+      </div>
+
+      <div class="contacts-section">
+        <h2>Contactos de emergencia</h2>
+        <div id="em-contact-1" class="contact-card"></div>
+        <div id="em-contact-2" class="contact-card hidden"></div>
+      </div>
+
+      <div class="actions-stack">
+        <a id="btn-whatsapp-gps" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gps">
+          Enviar ubicación GPS por WhatsApp
+        </a>
+        <a href="tel:112" class="btn btn-112">
+          Llamar al 112
+        </a>
+        <button id="btn-open-edit" type="button" class="btn btn-secondary">
+          Gestionar / Editar ficha (con PIN)
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE ACTIVACIÓN (FICHA NUEVA O RESETEADA) -->
+    <section id="view-activate" class="card hidden">
+      <h1>Activar ficha DEHESA3DSOS</h1>
+      <p class="muted">
+        Configura los datos mínimos necesarios para una emergencia y crea tu PIN privado.
+        Puedes modificarlos o resetear la ficha las veces que quieras.
+      </p>
+
+      <form id="form-activate" novalidate>
+        <div class="field">
+          <label for="act-alias">Alias o nombre visible *</label>
+          <input id="act-alias" name="alias" type="text" maxlength="60" required placeholder="Ej. Carlos / Moto Trail" />
+          <small class="hint">Por privacidad, recomendamos usar un alias o nombre de pila.</small>
+        </div>
+
+        <div class="field">
+          <label for="act-blood">Grupo sanguíneo</label>
+          <select id="act-blood" name="blood">
+            <option value="">No especificado</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="act-allergies">Alergias</label>
+          <input id="act-allergies" name="allergies" type="text" maxlength="140" placeholder="Ej. Penicilina, frutos secos, ninguna..." />
+        </div>
+
+        <div class="field">
+          <label for="act-conditions">Condiciones médicas / Medicación</label>
+          <textarea id="act-conditions" name="conditions" rows="2" maxlength="220" placeholder="Ej. Diabetes, anticoagulantes, asma..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <label for="act-c1-name">Contacto de emergencia 1 (Nombre / Relación) *</label>
+            <input id="act-c1-name" name="c1Name" type="text" maxlength="60" required placeholder="Ej. Ana (pareja)" />
+          </div>
+          <div class="field">
+            <label for="act-c1-phone">Teléfono contacto 1 *</label>
+            <input id="act-c1-phone" name="c1Phone" type="tel" maxlength="25" required placeholder="Ej. 600123456" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <label for="act-c2-name">Contacto de emergencia 2 (Nombre / Relación)</label>
+            <input id="act-c2-name" name="c2Name" type="text" maxlength="60" placeholder="Opcional" />
+          </div>
+          <div class="field">
+            <label for="act-c2-phone">Teléfono contacto 2</label>
+            <input id="act-c2-phone" name="c2Phone" type="tel" maxlength="25" placeholder="Opcional" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="act-notes">Nota adicional</label>
+          <input id="act-notes" name="notes" type="text" maxlength="160" placeholder="Ej. Lleva inhalador en mochila" />
+        </div>
+
+        <div class="field-group">
+          <div class="field">
+            <label for="act-pin">Crear PIN (4 a 6 dígitos) *</label>
+            <input id="act-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="4 a 6 números" />
+          </div>
+          <div class="field">
+            <label for="act-pin-confirm">Repetir PIN *</label>
+            <input id="act-pin-confirm" name="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="Repite el PIN" />
+          </div>
+        </div>
+
+        <div class="consent-box">
+          <label class="checkbox-label">
+            <input id="act-consent-rgpd" type="checkbox" required />
+            <span>
+              Doy mi <strong>consentimiento expreso</strong> (RGPD / LOPDGDD) para almacenar estos datos médicos y de contacto en esta ficha SOS y mostrarlos al escanear o tocar la etiqueta NFC.
+            </span>
+          </label>
+
+          <label class="checkbox-label">
+            <input id="act-consent-owner" type="checkbox" required />
+            <span>
+              Confirmo que soy el <strong>titular</strong> de los datos o cuento con la autorización expresa de la persona titular (o tutor legal) y de los contactos indicados.
+            </span>
+          </label>
+        </div>
+
+        <button id="btn-submit-activate" type="submit" class="btn btn-primary">
+          Guardar y activar ficha
+        </button>
+      </form>
+    </section>
+
+    <!-- PANTALLA DE EDICIÓN Y RESETEO (CON PIN) -->
+    <section id="view-edit" class="card hidden">
+      <div class="row-between">
+        <h1>Gestionar ficha</h1>
+        <button id="btn-back-emergency" type="button" class="btn-link">← Volver a la ficha</button>
+      </div>
+
+      <!-- Sub-paso 1: Verificar PIN -->
+      <div id="edit-auth-box">
+        <p class="muted">Introduce el PIN que creaste al activar esta ficha para editarla o resetearla.</p>
+        <form id="form-verify-pin" class="inline-form">
+          <input id="edit-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="Tu PIN (4-6 dígitos)" />
+          <button type="submit" class="btn btn-primary">Desbloquear</button>
+        </form>
+      </div>
+
+      <!-- Sub-paso 2: Formulario de edición y reseteo -->
+      <div id="edit-form-box" class="hidden">
+        <form id="form-edit-data" novalidate>
+          <div class="field">
+            <label for="edit-alias">Alias o nombre visible *</label>
+            <input id="edit-alias" type="text" maxlength="60" required />
+          </div>
+
+          <div class="field">
+            <label for="edit-blood">Grupo sanguíneo</label>
+            <select id="edit-blood">
+              <option value="">No especificado</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="edit-allergies">Alergias</label>
+            <input id="edit-allergies" type="text" maxlength="140" />
+          </div>
+
+          <div class="field">
+            <label for="edit-conditions">Condiciones médicas / Medicación</label>
+            <textarea id="edit-conditions" rows="2" maxlength="220"></textarea>
+          </div>
+
+          <div class="field-group">
+            <div class="field">
+              <label for="edit-c1-name">Contacto 1 (Nombre / Relación) *</label>
+              <input id="edit-c1-name" type="text" maxlength="60" required />
+            </div>
+            <div class="field">
+              <label for="edit-c1-phone">Teléfono contacto 1 *</label>
+              <input id="edit-c1-phone" type="tel" maxlength="25" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field">
+              <label for="edit-c2-name">Contacto 2 (Nombre / Relación)</label>
+              <input id="edit-c2-name" type="text" maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="edit-c2-phone">Teléfono contacto 2</label>
+              <input id="edit-c2-phone" type="tel" maxlength="25" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="edit-notes">Nota adicional</label>
+            <input id="edit-notes" type="text" maxlength="160" />
+          </div>
+
+          <div class="field">
+            <label for="edit-new-pin">Nuevo PIN (opcional — déjalo vacío para mantener el actual)</label>
+            <input id="edit-new-pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="Solo si quieres cambiarlo" />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </form>
+
+        <hr class="divider" />
+
+        <div class="reset-zone">
+          <h2>Resetear ficha y borrar todos los datos</h2>
+          <p class="muted small-note">
+            Esta acción elimina por completo los datos de esta ficha y la deja sin activar para poder configurarla de nuevo cuantas veces quieras.
+          </p>
+          <button id="btn-reset-card" type="button" class="btn btn-danger">
+            Borrar datos y resetear ficha
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <button type="button" data-legal="privacy" class="link-btn">Política de Privacidad (RGPD)</button>
+        <span>·</span>
+        <button type="button" data-legal="notice" class="link-btn">Aviso Legal y Emergencias (112)</button>
+      </div>
+      <p class="footer-copy">DEHESA3DSOS · dehesa3d.es</p>
+    </footer>
+  </main>
+
+  <!-- MODAL DE TEXTOS LEGALES -->
+  <div id="legal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div class="modal-backdrop" id="legal-backdrop"></div>
+    <div class="modal-content">
+      <div class="row-between modal-header">
+        <h2 id="legal-title">Información legal</h2>
+        <button id="btn-close-legal" type="button" class="close-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="legal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (compat v10 para uso limpio y directo sin bundler) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="./firebase-config.js"></script>
+  <script src="./crypto.js"></script>
+  <script src="./legal.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
