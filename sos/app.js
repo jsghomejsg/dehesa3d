@@ -13,7 +13,6 @@
   const db = firebase.firestore();
 
   const els = {
-    chipIdBadge: document.getElementById("chip-id-badge"),
     statusBanner: document.getElementById("status-banner"),
     viewLoading: document.getElementById("view-loading"),
     viewError: document.getElementById("view-error"),
@@ -134,7 +133,7 @@
   }
 
   function setupWhatsappGpsButton(alias, phone1) {
-    const baseText = `AVISO SOS (${cfg.brandName}) - Ficha: ${alias || currentId}.`;
+    const baseText = `AVISO SOS (${cfg.brandName}) - Ficha: ${alias || "Activa"}.`;
     const cleanWaPhone = (phone1 || "").replace(/[^0-9]/g, "");
 
     const buildUrl = (coordsText) => {
@@ -206,7 +205,6 @@
     const rawId = (params.get("id") || "").trim();
 
     if (!isValidCardId(rawId)) {
-      els.chipIdBadge.textContent = "ID: INVÁLIDO";
       els.errorMessage.textContent =
         "El identificador de la ficha no es válido. Comprueba que el enlace incluya un código correcto (?id=...).";
       showView("error");
@@ -214,7 +212,6 @@
     }
 
     currentId = rawId;
-    els.chipIdBadge.textContent = `ID: ${currentId}`;
     currentDocRef = db.collection(cfg.collectionName).doc(currentId);
 
     try {
