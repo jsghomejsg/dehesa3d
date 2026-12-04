@@ -109,6 +109,18 @@
     return digits ? `tel:${digits}` : "tel:112";
   }
 
+  function formatWhatsappPhone(phone) {
+    let digits = (phone || "").replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("00")) {
+      digits = digits.slice(2);
+    }
+    if (/^[67][0-9]{8}$/.test(digits)) {
+      digits = "34" + digits;
+    }
+    return digits;
+  }
+
   function renderContactCard(container, name, phone, labelPrefix) {
     container.innerHTML = "";
     const info = document.createElement("div");
@@ -134,7 +146,7 @@
 
   function setupWhatsappGpsButton(alias, phone1) {
     const baseText = `AVISO SOS (${cfg.brandName}) - Ficha: ${alias || "Activa"}.`;
-    const cleanWaPhone = (phone1 || "").replace(/[^0-9]/g, "");
+    const cleanWaPhone = formatWhatsappPhone(phone1);
 
     const buildUrl = (coordsText) => {
       const msg = `${baseText} ${coordsText} Enlace ficha: ${window.location.href}`;
