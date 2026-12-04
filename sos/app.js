@@ -159,40 +159,82 @@
       : `https://wa.me/?text=${encoded}`;
   }
 
-  function fetchMapsLink(timeoutMs, callback) {
+  function openWhatsapp(url) {
+    window.location.href = url;
+  }
+
+  function requestPositionWithFallback(timeoutMs, onResult) {
     if (!navigator.geolocation) {
-      callback("");
+      onResult({ ok: false, reason: "unsupported", mapsLink: "" });
       return;
     }
 
-    let finished = false;
-    const done = (link) => {
-      if (finished) return;
-      finished = true;
+    let settled = false;
+    let watchId = null;
+
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
-      callback(link || "");
+      if (watchId !== null) {
+        try {
+          navigator.geolocation.clearWatch(watchId);
+        } catch (_) {}
+      }
+      onResult(result);
     };
 
     const timer = setTimeout(() => {
-      done("");
+      finish({ ok: false, reason: "timeout", mapsLink: "" });
     }, timeoutMs);
+
+    const onSuccess = (pos) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      const link = `https://maps.google.com/?q=${lat},${lng}`;
+      cachedMapsLink = link;
+      finish({ ok: true, reason: "ok", mapsLink: link });
+    };
+
+    const onError = (err) => {
+      if (err && err.code === 1) {
+        finish({ ok: false, reason: "denied", mapsLink: "" });
+        return;
+      }
+      // Reintento rápido con baja precisión y caché
+      try {
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          (err2) => {
+            if (err2 && err2.code === 1) {
+              finish({ ok: false, reason: "denied", mapsLink: "" });
+            } else {
+              finish({ ok: false, reason: "unavailable", mapsLink: "" });
+            }
+          },
+          { enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }
+        );
+      } catch (_) {
+        finish({ ok: false, reason: "unavailable", mapsLink: "" });
+      }
+    };
+
+    try {
+      watchId = navigator.geolocation.watchPosition(
+        onSuccess,
+        () => {},
+        { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 120000 }
+      );
+    } catch (_) {}
 
     try {
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          const link = `https://maps.google.com/?q=${lat},${lng}`;
-          cachedMapsLink = link;
-          done(link);
-        },
-        () => {
-          done("");
-        },
-        { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 120000 }
+        onSuccess,
+        onError,
+        { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 60000 }
       );
     } catch (_) {
-      done("");
+      finish({ ok: false, reason: "unavailable", mapsLink: "" });
     }
   }
 
@@ -201,33 +243,53 @@
     els.btnWhatsappGps.textContent = defaultLabel;
     els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, cachedMapsLink);
 
-    fetchMapsLink(3500, (link) => {
-      if (link) {
-        els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, link);
+    // Precarga silenciosa al cargar la ficha
+    requestPositionWithFallback(3500, (res) => {
+      if (res.ok && res.mapsLink) {
+        els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, res.mapsLink);
       }
     });
 
     els.btnWhatsappGps.onclick = (e) => {
-      if (cachedMapsLink) {
-        els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, cachedMapsLink);
-        return;
-      }
-
-      if (!navigator.geolocation) {
-        return;
-      }
-
       e.preventDefault();
+
+      if (cachedMapsLink) {
+        hideBanner();
+        openWhatsapp(buildWhatsappUrl(alias, phone1, cachedMapsLink));
+        return;
+      }
+
       if (gpsBusy) return;
       gpsBusy = true;
-      els.btnWhatsappGps.textContent = "Obteniendo ubicación GPS...";
+      els.btnWhatsappGps.textContent = "Concediendo / obteniendo ubicación...";
+      showBanner(
+        "Se está solicitando acceso a tu ubicación para incluir el enlace de Google Maps en el aviso de WhatsApp...",
+        "success"
+      );
 
-      fetchMapsLink(4000, (link) => {
+      requestPositionWithFallback(7000, (res) => {
         gpsBusy = false;
         els.btnWhatsappGps.textContent = defaultLabel;
-        const targetUrl = buildWhatsappUrl(alias, phone1, link);
-        els.btnWhatsappGps.href = targetUrl;
-        window.location.href = targetUrl;
+
+        if (res.ok && res.mapsLink) {
+          hideBanner();
+          openWhatsapp(buildWhatsappUrl(alias, phone1, res.mapsLink));
+          return;
+        }
+
+        if (res.reason === "denied") {
+          showBanner(
+            "Permiso de ubicación denegado en el navegador. Activa Ubicación/Localización para este sitio en los ajustes del navegador para enviar el mapa.",
+            "error"
+          );
+        } else {
+          showBanner(
+            "No se ha podido leer la ubicación GPS en este momento. Abriendo WhatsApp con el aviso y el enlace de la ficha.",
+            "error"
+          );
+        }
+
+        openWhatsapp(buildWhatsappUrl(alias, phone1, ""));
       });
     };
   }
