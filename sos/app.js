@@ -80,6 +80,7 @@
   let currentDocRef = null;
   let currentData = null;
   let verifiedPinHash = "";
+  let gpsBusy = false;
 
   function showBanner(message, type = "error") {
     els.statusBanner.textContent = message;
@@ -144,38 +145,76 @@
     container.appendChild(callBtn);
   }
 
-  function setupWhatsappGpsButton(alias, phone1) {
+  function buildWhatsappUrl(alias, phone1, coordsText) {
     const baseText = `AVISO SOS (${cfg.brandName}) - Ficha: ${alias || "Activa"}.`;
     const cleanWaPhone = formatWhatsappPhone(phone1);
+    const msg = `${baseText} ${coordsText} Enlace ficha: ${window.location.href}`;
+    const encoded = encodeURIComponent(msg);
+    return cleanWaPhone
+      ? `https://wa.me/${cleanWaPhone}?text=${encoded}`
+      : `https://wa.me/?text=${encoded}`;
+  }
 
-    const buildUrl = (coordsText) => {
-      const msg = `${baseText} ${coordsText} Enlace ficha: ${window.location.href}`;
-      const encoded = encodeURIComponent(msg);
-      return cleanWaPhone
-        ? `https://wa.me/${cleanWaPhone}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
-    };
+  function getCurrentCoords(timeoutMs = 5000) {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve("Ubicación no disponible en este dispositivo.");
+        return;
+      }
 
-    els.btnWhatsappGps.href = buildUrl("Ubicación pendiente de obtener.");
-
-    els.btnWhatsappGps.addEventListener("click", (e) => {
-      if (!navigator.geolocation) return;
-      e.preventDefault();
-      const originalHref = els.btnWhatsappGps.href;
+      let done = false;
+      const timer = setTimeout(() => {
+        if (!done) {
+          done = true;
+          resolve("Ubicación no obtenida a tiempo (activa el GPS o ubicación del navegador).");
+        }
+      }, timeoutMs);
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
           const lat = pos.coords.latitude.toFixed(6);
           const lng = pos.coords.longitude.toFixed(6);
-          const mapsLink = `https://maps.google.com/?q=${lat},${lng}`;
-          window.open(buildUrl(`Mi ubicación aproximada: ${mapsLink}`), "_blank", "noopener,noreferrer");
+          resolve(`Mi ubicación aproximada: https://maps.google.com/?q=${lat},${lng}`);
         },
-        () => {
-          window.open(originalHref, "_blank", "noopener,noreferrer");
+        (err) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (err && err.code === 1) {
+            resolve("Permiso de ubicación denegado en el navegador.");
+          } else {
+            resolve("No se pudo obtener la ubicación GPS.");
+          }
         },
-        { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 }
+        { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 5000 }
       );
-    }, { once: true });
+    });
+  }
+
+  function setupWhatsappGpsButton(alias, phone1) {
+    const defaultLabel = "Enviar ubicación GPS por WhatsApp";
+    els.btnWhatsappGps.textContent = defaultLabel;
+    els.btnWhatsappGps.href = buildWhatsappUrl(
+      alias,
+      phone1,
+      "Ubicación pendiente de obtener."
+    );
+    els.btnWhatsappGps.onclick = async (e) => {
+      e.preventDefault();
+      if (gpsBusy) return;
+      gpsBusy = true;
+      els.btnWhatsappGps.textContent = "Obteniendo ubicación GPS...";
+
+      const coordsText = await getCurrentCoords(5000);
+      const finalUrl = buildWhatsappUrl(alias, phone1, coordsText);
+
+      els.btnWhatsappGps.textContent = defaultLabel;
+      gpsBusy = false;
+      window.location.href = finalUrl;
+    };
   }
 
   function renderEmergency(data) {
