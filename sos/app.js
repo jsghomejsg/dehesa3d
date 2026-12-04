@@ -81,6 +81,7 @@
   let currentData = null;
   let verifiedPinHash = "";
   let cachedMapsLink = "";
+  let gpsBusy = false;
 
   function showBanner(message, type = "error") {
     els.statusBanner.textContent = message;
@@ -158,8 +159,24 @@
       : `https://wa.me/?text=${encoded}`;
   }
 
-  function trySilentGpsCapture(onMapsReady) {
-    if (!navigator.geolocation) return;
+  function fetchMapsLink(timeoutMs, callback) {
+    if (!navigator.geolocation) {
+      callback("");
+      return;
+    }
+
+    let finished = false;
+    const done = (link) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      callback(link || "");
+    };
+
+    const timer = setTimeout(() => {
+      done("");
+    }, timeoutMs);
+
     try {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -167,25 +184,52 @@
           const lng = pos.coords.longitude.toFixed(6);
           const link = `https://maps.google.com/?q=${lat},${lng}`;
           cachedMapsLink = link;
-          if (typeof onMapsReady === "function") {
-            onMapsReady(link);
-          }
+          done(link);
         },
-        () => {},
-        { enableHighAccuracy: false, timeout: 2000, maximumAge: 60000 }
+        () => {
+          done("");
+        },
+        { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 120000 }
       );
-    } catch (_) {}
+    } catch (_) {
+      done("");
+    }
   }
 
   function setupWhatsappGpsButton(alias, phone1) {
-    els.btnWhatsappGps.textContent = "Enviar ubicación GPS por WhatsApp";
+    const defaultLabel = "Enviar ubicación GPS por WhatsApp";
+    els.btnWhatsappGps.textContent = defaultLabel;
     els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, cachedMapsLink);
-    els.btnWhatsappGps.onclick = null;
 
-    // Intenta obtener coordenadas en segundo plano sin bloquear el clic
-    trySilentGpsCapture((link) => {
-      els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, link);
+    fetchMapsLink(3500, (link) => {
+      if (link) {
+        els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, link);
+      }
     });
+
+    els.btnWhatsappGps.onclick = (e) => {
+      if (cachedMapsLink) {
+        els.btnWhatsappGps.href = buildWhatsappUrl(alias, phone1, cachedMapsLink);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        return;
+      }
+
+      e.preventDefault();
+      if (gpsBusy) return;
+      gpsBusy = true;
+      els.btnWhatsappGps.textContent = "Obteniendo ubicación GPS...";
+
+      fetchMapsLink(4000, (link) => {
+        gpsBusy = false;
+        els.btnWhatsappGps.textContent = defaultLabel;
+        const targetUrl = buildWhatsappUrl(alias, phone1, link);
+        els.btnWhatsappGps.href = targetUrl;
+        window.location.href = targetUrl;
+      });
+    };
   }
 
   function renderEmergency(data) {
