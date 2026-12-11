@@ -5,11 +5,11 @@
 }
 
 :root {
-  --bg-main: #090d16;
+  --bg-main: #0b0f19;
   --bg-card: #111827;
-  --bg-box: #182234;
-  --border-subtle: #263349;
-  --border-strong: #374866;
+  --bg-box: #172033;
+  --border-subtle: #24324d;
+  --border-strong: #334669;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --accent-red: #dc2626;
@@ -20,7 +20,7 @@
 
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: radial-gradient(circle at top, #131c2e 0%, var(--bg-main) 65%);
+  background-color: var(--bg-main);
   color: var(--text-main);
   line-height: 1.3;
   padding: 6px;
@@ -36,54 +36,38 @@ body {
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 6px 10px;
-  margin-bottom: 6px;
+  justify-content: center;
+  padding: 4px 8px 6px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  width: 100%;
+  justify-content: center;
 }
 
 .brand-name,
 .brand-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  background: #1e293b;
-  border: 1px solid #475569;
-  color: #ffffff;
+  color: #cbd5e1;
   text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 5px 10px;
-  border-radius: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: color 0.15s ease;
 }
 
 .brand-name:hover,
 .brand-link:hover {
-  background: #293548;
-  border-color: #64748b;
+  color: #ffffff;
 }
 
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 8px 10px;
   margin-bottom: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
 }
 
 .info-box,
@@ -91,17 +75,17 @@ body {
 .contact-card {
   background: var(--bg-box);
   border: 1px solid var(--border-subtle);
-  border-radius: 9px;
+  border-radius: 10px;
   padding: 6px 9px;
   margin-bottom: 6px;
 }
 
 .tag-emergency {
   display: inline-block;
-  background: rgba(220, 38, 38, 0.18);
+  background: rgba(220, 38, 38, 0.16);
   color: #fca5a5;
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  font-size: 0.65rem;
+  border: 1px solid rgba(248, 113, 113, 0.32);
+  font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -112,10 +96,10 @@ body {
 
 .tag-activate {
   display: inline-block;
-  background: rgba(37, 99, 235, 0.2);
+  background: rgba(37, 99, 235, 0.18);
   color: #bfdbfe;
-  border: 1px solid rgba(96, 165, 250, 0.4);
-  font-size: 0.65rem;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -143,12 +127,12 @@ h1,
 .field-label,
 .info-label {
   display: block;
-  font-size: 0.63rem;
+  font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-muted);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .value,
@@ -162,11 +146,11 @@ h1,
 }
 
 .section-title {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #e2e8f0;
+  color: #cbd5e1;
   margin: 6px 0 4px;
 }
 
@@ -208,7 +192,7 @@ h1,
   width: 100%;
   padding: 8px 12px;
   margin-top: 5px;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid var(--border-strong);
   background: #1e293b;
   color: #ffffff;
@@ -220,7 +204,7 @@ h1,
 }
 
 .btn:hover {
-  background: #293548;
+  background: #283548;
 }
 
 .btn-small {
@@ -261,18 +245,18 @@ h1,
 }
 
 .btn-secondary {
-  background: #172030;
+  background: #161f30;
   border-color: var(--border-strong);
   color: #f1f5f9;
 }
 
 .btn-secondary:hover {
-  background: #222f45;
+  background: #212e45;
 }
 
 .banner {
   padding: 7px 10px;
-  border-radius: 9px;
+  border-radius: 10px;
   margin-bottom: 6px;
   font-size: 0.82rem;
   font-weight: 600;
@@ -375,7 +359,7 @@ textarea:focus {
 .link-btn {
   background: none;
   border: none;
-  color: #e2e8f0;
+  color: #cbd5e1;
   text-decoration: underline;
   cursor: pointer;
   font-size: inherit;
@@ -387,25 +371,21 @@ textarea:focus {
 }
 
 .footer-link {
-  display: inline-block;
-  color: #ffffff;
-  background: #1e293b;
-  border: 1px solid #374866;
-  padding: 2px 8px;
-  border-radius: 6px;
+  color: #cbd5e1;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .footer-link:hover {
-  background: #293548;
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 .footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-top: 6px;
   padding-bottom: 6px;
   font-size: 0.74rem;
